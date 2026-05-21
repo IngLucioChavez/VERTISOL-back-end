@@ -361,10 +361,14 @@ class controller_api extends Controller
         }
     }
 
-    public function obtenerProductos(Request $request){
+    public function obtenerProductos(Request $request, $id_producto = 0){
         
-        $select = DB::table("productos")
-            ->get();
+        $select = DB::table("productos");
+
+        if( $id_producto !== 0 )
+            $select->where("id_producto",$id_producto);
+
+        $select = $select->get();
         
         return ["status"=>100,"response"=>$select];
 
