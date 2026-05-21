@@ -9,6 +9,7 @@ use App\Models\Usuario;
 use App\Models\Conversacion;
 use App\Models\Mensaje;
 use OpenApi\Attributes as OA;
+use Illuminate\Support\Facades\DB;
 
 #[OA\Info(title: "API de mini sistema de mensajería", version: "1.0.0", description: "Documentación de desarrollo")]
 class controller_api extends Controller
@@ -358,6 +359,19 @@ class controller_api extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
+
+    public function obtenerProductos(Request $request){
+        
+        $select = DB::table("productos")
+            ->get();
+        
+        return ["status"=>100,"response"=>$select];
+
+    }
+
+    public function registrarProducto(Request $request){
+        return "okidoki";
     }
 
 }
