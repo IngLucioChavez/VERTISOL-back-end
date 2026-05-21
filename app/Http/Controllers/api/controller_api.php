@@ -374,8 +374,73 @@ class controller_api extends Controller
 
     }
 
-    public function registrarProducto(Request $request){
-        return "okidoki";
+    public function registrarProducto(Request $request) {
+
+        try {
+            // VALIDACIONES
+            $request->validate([
+                'nombre' => [
+                    'required',
+                    'string',
+                    'max:255'
+                ],
+                'precio' => [
+                    'required',
+                    'numeric',
+                    'min:0'
+                ],
+                'image' => [
+                    'required',
+                    'url',
+                    'max:1000'
+                ],
+                'descripcion' => [
+                    'required',
+                    'string',
+                    'max:1000'
+                ]
+            ]);
+
+            // INSERT
+            $insert = DB::table(
+                "productos"
+            )->insert([
+                "nombre" => $request->nombre,
+                "precio" => $request->precio,
+                "image" => $request->image,
+                "descripcion" => $request->descripcion,
+                "created_at" => now(),
+                "updated_at" => now()
+            ]);
+
+            // RESPUESTA
+            if ($insert) {
+                return response()->json([
+                    "status" => 100,
+                    "message" =>"Producto registrado correctamente"
+                ], 201);
+            }
+
+            return response()->json([
+                "status" => 0,
+                "message" => "Error al registrar producto"
+            ], 500);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+
+            return response()->json([
+                "status" => 0,
+                "message" => "Datos inválidos",
+                "errors" => $e->errors()
+            ], 422);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                "status" => 0,
+                "message" => "Error interno",
+                "error" =>$e->getMessage()
+            ], 500);
+        }
     }
 
 }
