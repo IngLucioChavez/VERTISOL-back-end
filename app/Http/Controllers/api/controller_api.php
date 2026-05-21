@@ -443,4 +443,118 @@ class controller_api extends Controller
         }
     }
 
+    public function registrarVenta(Request $request) {
+
+        try {
+            // VALIDACIONES
+            $request->validate([
+                'id_producto' => [
+                    'required',
+                    'integer',
+                    'exists:productos,id_producto'
+                ],
+                'cantidad' => [
+                    'required',
+                    'integer',
+                    'min:1'
+                ]
+            ]);
+
+            // BUSCAR PRODUCTO
+            $producto = DB::table(
+                "productos"
+            )
+            ->where(
+                "id_producto",
+                $request->id_producto
+            )
+            ->first();
+
+            // VALIDAR PRODUCTO
+            if (!$producto) {
+
+                return response()->json([
+                    "status" => 0,
+                    "message" =>
+                        "Producto inexistente"
+                ], 404);
+            }
+
+            // CALCULAR TOTAL
+            $total =
+                $producto->precio *
+                $request->cantidad;
+
+            // INSERTAR VENTA
+            $insert = DB::table(
+                "ventas"
+            )
+            ->insert([
+                "id_producto" =>
+                    $request->id_producto,
+                "cantidad" =>
+                    $request->cantidad,
+                "total" =>
+                    $total,
+                "created_at" => now(),
+                "updated_at" => now()
+            ]);
+
+            // RESPUESTA
+            if ($insert) {
+                return response()->json([
+                    "status" => 100,
+                    "message" =>
+                        "Venta registrada correctamente"
+                ], 201);
+            }
+
+            return response()->json([
+                "status" => 0,
+                "message" =>
+                    "Error al registrar venta"
+            ], 500);
+
+        }
+
+        // VALIDACIONES LARAVEL
+        catch (
+            \Illuminate\Validation\ValidationException $e
+        ) {
+            return response()->json([
+                "status" => 0,
+                "message" =>
+                    "Datos inválidos",
+                "errors" =>
+                    $e->errors()
+            ], 422);
+        }
+
+        // ERRORES GENERALES
+        catch (\Exception $e) {
+            return response()->json([
+                "status" => 0,
+                "message" =>
+                    "Error interno",
+                "error" =>
+                    $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function obtenerVentas(Request $request){
+
+        $search = DB::table("ventas as v")
+            ->select("v.*","p.nombre")
+            ->join("productos as p","p.id_producto","=","v.id_producto")
+            // ->where("status",1)
+            ->get();
+        
+        if( $search->count() <= 0 )
+            return ["status"=>0,"message"=>"ERROR - sin registros asociados"];
+        
+        return ["status"=>100,"message"=>"EXITO","response"=>$search];
+
+    }
+
 }

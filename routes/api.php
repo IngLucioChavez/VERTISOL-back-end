@@ -12,6 +12,9 @@ Route::controller(controller_api::class)->group(function () {
     
     Route::get('obtenerProductos/{id_producto?}', 'obtenerProductos');
     Route::post('registrarProducto', 'registrarProducto');
+    Route::post('registrarVenta', 'registrarVenta');
+    Route::get('obtenerVentas', 'obtenerVentas');
+    
     // Protegidas
     Route::middleware('auth:api')->group(function () {
         
